@@ -1,0 +1,34 @@
+name: Guvenli Android APK Olustur
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu Indir
+        uses: actions/checkout@v4
+
+      - name: JDK 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Android SDK Kur
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle Wrapper Hazirla ve APK Derle
+        run: |
+          gradle wrapper --gradle-version 8.5
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Olusan APK Dosyasini Yayinla
+        uses: actions/upload-artifact@v4
+        with:
+          name: ButceAsistan-Guvenli-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
